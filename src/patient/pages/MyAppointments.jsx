@@ -1,13 +1,13 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AppContext } from '../context/AppContext'
-import axios from 'axios'
 import { toast } from 'react-toastify'
 import { assets } from '../assets/assets'
+import { MOCK_APPOINTMENTS } from '../../mockData'
 
 const MyAppointments = () => {
 
-    const { backendUrl, token } = useContext(AppContext)
+    const { token } = useContext(AppContext)
     const navigate = useNavigate()
 
     const [appointments, setAppointments] = useState([])
@@ -21,97 +21,63 @@ const MyAppointments = () => {
         return dateArray[0] + " " + months[Number(dateArray[1])] + " " + dateArray[2]
     }
 
-    // Getting User Appointments Data Using API
+    // Getting User Appointments Data (mock)
     const getUserAppointments = async () => {
         try {
-
-            const { data } = await axios.get(backendUrl + '/api/user/appointments', { headers: { token } })
-            setAppointments(data.appointments.reverse())
-
-        } catch (error) {
-            console.log(error)
-            toast.error(error.message)
-        }
-    }
-
-    // Function to cancel appointment Using API
-    const cancelAppointment = async (appointmentId) => {
-
-        try {
-
-            const { data } = await axios.post(backendUrl + '/api/user/cancel-appointment', { appointmentId }, { headers: { token } })
-
-            if (data.success) {
-                toast.success(data.message)
-                getUserAppointments()
-            } else {
-                toast.error(data.message)
-            }
-
-        } catch (error) {
-            console.log(error)
-            toast.error(error.message)
-        }
-
-    }
-
-    const initPay = (order) => {
-        const options = {
-            key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-            amount: order.amount,
-            currency: order.currency,
-            name: 'Appointment Payment',
-            description: "Appointment Payment",
-            order_id: order.id,
-            receipt: order.receipt,
-            handler: async (response) => {
-
-                console.log(response)
-
-                try {
-                    const { data } = await axios.post(backendUrl + "/api/user/verifyRazorpay", response, { headers: { token } });
-                    if (data.success) {
-                        navigate('/my-appointments')
-                        getUserAppointments()
-                    }
-                } catch (error) {
-                    console.log(error)
-                    toast.error(error.message)
+            await new Promise(resolve => setTimeout(resolve, 100));
+            // Add doctor images from assets
+            const appointmentsWithImages = MOCK_APPOINTMENTS.map((apt, idx) => ({
+                ...apt,
+                docData: {
+                    ...apt.docData,
+                    image: `/doc${(idx % 6) + 1}.png`,
+                    address: { line1: '17th Cross, Richmond', line2: 'Circle, Ring Road, London' }
                 }
-            }
-        };
-        const rzp = new window.Razorpay(options);
-        rzp.open();
-    };
+            }));
+            setAppointments(appointmentsWithImages.reverse());
+        } catch (error) {
+            toast.error("Error loading appointments");
+        }
+    }
 
-    // Function to make payment using razorpay
+    // Function to cancel appointment (mock)
+    const cancelAppointment = async (appointmentId) => {
+        try {
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setAppointments(prev => prev.map(apt => 
+                apt._id === appointmentId ? { ...apt, cancelled: true } : apt
+            ));
+            toast.success('Appointment cancelled successfully');
+        } catch (error) {
+            toast.error("Error cancelling appointment");
+        }
+    }
+
+    // Function to make payment using razorpay (mock)
     const appointmentRazorpay = async (appointmentId) => {
         try {
-            const { data } = await axios.post(backendUrl + '/api/user/payment-razorpay', { appointmentId }, { headers: { token } })
-            if (data.success) {
-                initPay(data.order)
-            }else{
-                toast.error(data.message)
-            }
+            await new Promise(resolve => setTimeout(resolve, 500));
+            setAppointments(prev => prev.map(apt => 
+                apt._id === appointmentId ? { ...apt, payment: true } : apt
+            ));
+            toast.success('Payment successful!');
+            setPayment('');
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            toast.error("Error processing payment");
         }
     }
 
-    // Function to make payment using stripe
+    // Function to make payment using stripe (mock)
     const appointmentStripe = async (appointmentId) => {
         try {
-            const { data } = await axios.post(backendUrl + '/api/user/payment-stripe', { appointmentId }, { headers: { token } })
-            if (data.success) {
-                const { session_url } = data
-                window.location.replace(session_url)
-            }else{
-                toast.error(data.message)
-            }
+            await new Promise(resolve => setTimeout(resolve, 500));
+            setAppointments(prev => prev.map(apt => 
+                apt._id === appointmentId ? { ...apt, payment: true } : apt
+            ));
+            toast.success('Payment successful!');
+            setPayment('');
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            toast.error("Error processing payment");
         }
     }
 

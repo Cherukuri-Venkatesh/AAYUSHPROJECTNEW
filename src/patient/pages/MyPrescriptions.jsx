@@ -1,20 +1,16 @@
 import React, { useEffect, useState, useContext } from "react";
-import axios from "axios";
 import { AppContext } from "../context/AppContext";
 import { useParams } from "react-router-dom";
-import { assets } from "../assets/assets";
 
 const MyPrescriptions = ({ appointmentId }) => {
-  const backendUrl = import.meta.env.VITE_BACKEND_URL;
   const [prescriptions, setPrescriptions] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const { slotDateFormat } = useContext(AppContext) || {};
 
   const params = useParams();
   const finalId = appointmentId || params.appointmentId;
 
-  // ⭐ Default 5 Sample Prescriptions (displayed when backend data empty / fails)
+  // Sample Prescriptions (mock data)
   const samplePrescriptions = [
     {
       _id: "P1",
@@ -64,32 +60,8 @@ const MyPrescriptions = ({ appointmentId }) => {
   ];
 
   useEffect(() => {
-    if (finalId) fetchPrescriptions(finalId);
-    else setPrescriptions(samplePrescriptions);
+    setPrescriptions(samplePrescriptions);
   }, [finalId]);
-
-  const fetchPrescriptions = async (id) => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem("token") || "";
-      const { data } = await axios.get(
-        `${backendUrl}/api/doctor/appointment/${id}/files`,
-        { headers: { token } }
-      );
-      if (data.success) {
-        const ep = data.files.filter((f) => f.type === "eprescription");
-        const sorted = ep.sort((a, b) => new Date(b.date) - new Date(a.date));
-        setPrescriptions(sorted.length ? sorted : samplePrescriptions);
-      } else {
-        setPrescriptions(samplePrescriptions);
-      }
-    } catch (err) {
-      setPrescriptions(samplePrescriptions);
-      setError(err?.response?.data?.message || err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div
@@ -97,7 +69,7 @@ const MyPrescriptions = ({ appointmentId }) => {
       style={{ fontFamily: "Poppins, sans-serif" }}
     >
       <h2 className="text-3xl font-semibold mb-8 text-blue-700 flex items-center gap-2">
-        <img src={assets.prescription_icon} alt="" className="w-8" />
+        <span className="text-2xl">💊</span>
         My E-Prescriptions
       </h2>
 
@@ -105,10 +77,6 @@ const MyPrescriptions = ({ appointmentId }) => {
         <p className="text-center text-blue-600 font-medium text-lg">
           Loading prescriptions...
         </p>
-      )}
-
-      {error && (
-        <p className="text-center text-red-600 font-medium text-lg">{error}</p>
       )}
 
       {/* PRESCRIPTION LIST */}
@@ -120,11 +88,7 @@ const MyPrescriptions = ({ appointmentId }) => {
           >
             {/* Header */}
             <div className="flex items-center gap-3 mb-3">
-              <img
-                src={assets.prescription_icon}
-                className="w-10 h-10"
-                alt="prescription"
-              />
+              <div className="text-2xl">💊</div>
               <div>
                 <h3 className="font-semibold text-lg text-gray-800">
                   {p.type || "E-Prescription"}

@@ -1,20 +1,16 @@
 import React, { useEffect, useState, useContext } from "react";
-import axios from "axios";
 import { AppContext } from "../context/AppContext";
 import { useParams } from "react-router-dom";
-import { assets } from "../assets/assets";
 
 const MyLabReports = ({ appointmentId }) => {
-  const backendUrl = import.meta.env.VITE_BACKEND_URL;
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const { slotDateFormat } = useContext(AppContext) || {};
 
   const params = useParams();
   const finalId = appointmentId || params.appointmentId;
 
-  // ⭐ Default 5 Sample Reports (displayed if no real reports available)
+  // Sample Reports (mock data)
   const sampleReports = [
     {
       _id: "S1",
@@ -58,37 +54,9 @@ const MyLabReports = ({ appointmentId }) => {
     },
   ];
 
-  // ⭐ Fetch backend reports if appointmentId exists OR show sample reports
   useEffect(() => {
-    if (finalId) {
-      fetchReports(finalId);
-    } else {
-      setReports(sampleReports);
-    }
+    setReports(sampleReports);
   }, [finalId]);
-
-  const fetchReports = async (id) => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem("token") || "";
-      const { data } = await axios.get(
-        `${backendUrl}/api/doctor/appointment/${id}/files`,
-        { headers: { token } }
-      );
-
-      if (data.success && data.files.length > 0) {
-        const sorted = data.files.sort((a, b) => new Date(b.date) - new Date(a.date));
-        setReports(sorted);
-      } else {
-        setReports(sampleReports); // If backend gives empty results → show samples
-      }
-    } catch (err) {
-      setReports(sampleReports); // If request fails → show samples
-      setError(err?.response?.data?.message || err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div
@@ -96,16 +64,12 @@ const MyLabReports = ({ appointmentId }) => {
       style={{ fontFamily: "Poppins, sans-serif" }}
     >
       <h2 className="text-3xl font-semibold mb-8 text-orange-700 flex items-center gap-2">
-        <img src={assets.report_icon} alt="" className="w-8" />
+        <span className="text-2xl">📋</span>
         My Lab Reports
       </h2>
 
       {loading && (
         <p className="text-center text-orange-600 font-medium text-lg">Loading reports...</p>
-      )}
-
-      {error && (
-        <p className="text-center text-red-600 font-medium text-lg">{error}</p>
       )}
 
       {/* REPORT LIST */}
@@ -117,11 +81,7 @@ const MyLabReports = ({ appointmentId }) => {
           >
             {/* Header */}
             <div className="flex items-center gap-3 mb-3">
-              <img
-                src={assets.report_icon || assets.file_icon}
-                className="w-10 h-10"
-                alt="report"
-              />
+              <div className="text-2xl">📄</div>
               <div>
                 <h3 className="font-semibold text-lg text-gray-800">
                   {r.type || "Medical Report"}

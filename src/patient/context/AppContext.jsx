@@ -1,55 +1,35 @@
 import { createContext, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import axios from 'axios'
+import { MOCK_DOCTORS, MOCK_USER_PROFILE } from "../../mockData";
 
 export const AppContext = createContext()
 
 const AppContextProvider = (props) => {
 
     const currencySymbol = '₹'
-    const backendUrl = import.meta.env.VITE_BACKEND_URL
 
     const [doctors, setDoctors] = useState([])
     const [token, setToken] = useState(localStorage.getItem('token') ? localStorage.getItem('token') : '')
     const [userData, setUserData] = useState(false)
 
-    // Getting Doctors using API
+    // Getting Doctors (mock)
     const getDoctosData = async () => {
-
         try {
-
-            const { data } = await axios.get(backendUrl + '/api/doctor/list')
-            if (data.success) {
-                setDoctors(data.doctors)
-            } else {
-                toast.error(data.message)
-            }
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setDoctors([...MOCK_DOCTORS]);
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            toast.error("Error loading doctors");
         }
-
     }
 
-    // Getting User Profile using API
+    // Getting User Profile (mock)
     const loadUserProfileData = async () => {
-
         try {
-
-            const { data } = await axios.get(backendUrl + '/api/user/get-profile', { headers: { token } })
-
-            if (data.success) {
-                setUserData(data.userData)
-            } else {
-                toast.error(data.message)
-            }
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setUserData(MOCK_USER_PROFILE);
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            toast.error("Error loading profile");
         }
-
     }
 
     useEffect(() => {
@@ -65,7 +45,6 @@ const AppContextProvider = (props) => {
     const value = {
         doctors, getDoctosData,
         currencySymbol,
-        backendUrl,
         token, setToken,
         userData, setUserData, loadUserProfileData
     }

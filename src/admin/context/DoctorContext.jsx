@@ -1,149 +1,97 @@
-import { createContext, useState } from "react";
-import axios from 'axios'
-import { toast } from 'react-toastify'
+import { createContext, useState, useEffect } from "react";
+import { toast } from 'react-toastify';
+import { MOCK_APPOINTMENTS, MOCK_DOCTOR_PROFILE, MOCK_DOCTOR_DASHBOARD } from "../../mockData";
 
 
 export const DoctorContext = createContext()
 
 const DoctorContextProvider = (props) => {
 
-    const backendUrl = import.meta.env.VITE_BACKEND_URL
-
     const [dToken, setDToken] = useState(localStorage.getItem('dToken') ? localStorage.getItem('dToken') : '')
     const [appointments, setAppointments] = useState([])
     const [dashData, setDashData] = useState(false)
     const [profileData, setProfileData] = useState(false)
-    // Upload Prescription or Lab Report file
-const uploadFile = async ({ file, type, appointmentId, patientId, notes }) => {
-  try {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('type', type);
-    formData.append('appointmentId', appointmentId);
-    formData.append('patientId', patientId);
-    if (notes) formData.append('notes', notes);
 
-    const res = await axios.post(`${backendUrl}/api/files/upload`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-        dToken: dToken,   // your doctor auth header
-      },
-    });
+    // Load mock data on mount
+    useEffect(() => {
+        if (dToken) {
+            getAppointments();
+            getProfileData();
+        }
+    }, [dToken]);
 
-    if (res.data.success) {
-      alert('File uploaded successfully!');
-      return res.data;
-    } else {
-      alert('Upload failed.');
-      return null;
-    }
-  } catch (error) {
-    console.error('Upload error:', error);
-    alert('Error uploading file');
-    return null;
-  }
-};
+    // Upload File (mock - just simulate success)
+    const uploadFile = async ({ file, type, appointmentId, patientId, notes }) => {
+        try {
+            await new Promise(resolve => setTimeout(resolve, 500));
+            toast.success('File uploaded successfully!');
+            return { success: true };
+        } catch (error) {
+            toast.error('Error uploading file');
+            return null;
+        }
+    };
 
-
-    // Getting Doctor appointment data from Database using API
+    // Getting Doctor appointment data (mock)
     const getAppointments = async () => {
         try {
-
-            const { data } = await axios.get(backendUrl + '/api/doctor/appointments', { headers: { dToken } })
-
-            if (data.success) {
-                setAppointments(data.appointments.reverse())
-            } else {
-                toast.error(data.message)
-            }
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setAppointments([...MOCK_APPOINTMENTS].reverse());
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            toast.error("Error loading appointments");
         }
     }
 
-    // Getting Doctor profile data from Database using API
+    // Getting Doctor profile data (mock)
     const getProfileData = async () => {
         try {
-
-            const { data } = await axios.get(backendUrl + '/api/doctor/profile', { headers: { dToken } })
-            console.log(data.profileData)
-            setProfileData(data.profileData)
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setProfileData(MOCK_DOCTOR_PROFILE);
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            toast.error("Error loading profile");
         }
     }
 
-    // Function to cancel doctor appointment using API
+    // Function to cancel doctor appointment (mock)
     const cancelAppointment = async (appointmentId) => {
-
         try {
-
-            const { data } = await axios.post(backendUrl + '/api/doctor/cancel-appointment', { appointmentId }, { headers: { dToken } })
-
-            if (data.success) {
-                toast.success(data.message)
-                getAppointments()
-                // after creating dashboard
-                getDashData()
-            } else {
-                toast.error(data.message)
-            }
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setAppointments(prev => prev.map(apt => 
+                apt._id === appointmentId ? { ...apt, cancelled: true } : apt
+            ));
+            toast.success('Appointment cancelled');
+            getDashData();
         } catch (error) {
-            toast.error(error.message)
-            console.log(error)
+            toast.error("Error cancelling appointment");
         }
-
     }
 
-    // Function to Mark appointment completed using API
+    // Function to Mark appointment completed (mock)
     const completeAppointment = async (appointmentId) => {
-
         try {
-
-            const { data } = await axios.post(backendUrl + '/api/doctor/complete-appointment', { appointmentId }, { headers: { dToken } })
-
-            if (data.success) {
-                toast.success(data.message)
-                getAppointments()
-                // Later after creating getDashData Function
-                getDashData()
-            } else {
-                toast.error(data.message)
-            }
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setAppointments(prev => prev.map(apt => 
+                apt._id === appointmentId ? { ...apt, isCompleted: true } : apt
+            ));
+            toast.success('Appointment completed');
+            getDashData();
         } catch (error) {
-            toast.error(error.message)
-            console.log(error)
+            toast.error("Error completing appointment");
         }
-
     }
 
-    // Getting Doctor dashboard data using API
+    // Getting Doctor dashboard data (mock)
     const getDashData = async () => {
         try {
-
-            const { data } = await axios.get(backendUrl + '/api/doctor/dashboard', { headers: { dToken } })
-
-            if (data.success) {
-                setDashData(data.dashData)
-            } else {
-                toast.error(data.message)
-            }
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setDashData(MOCK_DOCTOR_DASHBOARD);
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            toast.error("Error loading dashboard data");
         }
-
     }
 
     const value = {
-        dToken, setDToken, backendUrl,
+        dToken, setDToken,
         appointments,
         getAppointments,
         cancelAppointment,

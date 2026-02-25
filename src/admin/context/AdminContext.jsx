@@ -1,16 +1,11 @@
-import axios from "axios";
-import { createContext, useState } from "react";
+import { createContext, useState, useEffect } from "react";
 import { toast } from "react-toastify";
+import { MOCK_DOCTORS, MOCK_APPOINTMENTS, MOCK_ADMIN_DASHBOARD } from "../../mockData";
 
 
 export const AdminContext = createContext()
 
 const AdminContextProvider = (props) => {
-
-    // Use local API when running on localhost so admin actions hit the dev server
-    const backendUrl = (typeof window !== 'undefined' && window.location.hostname === 'localhost')
-        ? 'http://localhost:4000'
-        : import.meta.env.VITE_BACKEND_URL
 
     const [aToken, setAToken] = useState(localStorage.getItem('aToken') ? localStorage.getItem('aToken') : '')
 
@@ -18,125 +13,82 @@ const AdminContextProvider = (props) => {
     const [doctors, setDoctors] = useState([])
     const [dashData, setDashData] = useState(false)
 
-    // Getting all Doctors data from Database using API
+    // Load mock data on mount
+    useEffect(() => {
+        if (aToken) {
+            getAllDoctors();
+            getAllAppointments();
+        }
+    }, [aToken]);
+
+    // Getting all Doctors data (mock)
     const getAllDoctors = async () => {
-
         try {
-
-            const { data } = await axios.get(backendUrl + '/api/admin/all-doctors', { headers: { aToken } })
-            if (data.success) {
-                setDoctors(data.doctors)
-            } else {
-                toast.error(data.message)
-            }
-
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setDoctors([...MOCK_DOCTORS]);
         } catch (error) {
-            toast.error(error.message)
+            toast.error("Error loading doctors");
         }
-
     }
 
-    // Function to delete doctor using API
+    // Function to delete doctor (mock)
     const deleteDoctor = async (docId) => {
-
         try {
-
-            const { data } = await axios.post(backendUrl + '/api/admin/delete-doctor', { docId }, { headers: { aToken } })
-
-            if (data.success) {
-                toast.success(data.message || 'Doctor deleted')
-                // Optimistically remove doctor from local state
-                setDoctors(prev => prev.filter(doc => doc._id !== docId))
-                return true
-            } else {
-                toast.error(data.message)
-                return false
-            }
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            toast.success('Doctor deleted');
+            setDoctors(prev => prev.filter(doc => doc._id !== docId));
+            return true;
         } catch (error) {
-            toast.error(error.message)
-            console.log(error)
-            return false
+            toast.error("Error deleting doctor");
+            return false;
         }
-
     }
 
-    // Function to change doctor availablity using API
+    // Function to change doctor availability (mock)
     const changeAvailability = async (docId) => {
         try {
-
-            const { data } = await axios.post(backendUrl + '/api/admin/change-availability', { docId }, { headers: { aToken } })
-            if (data.success) {
-                toast.success(data.message)
-                getAllDoctors()
-            } else {
-                toast.error(data.message)
-            }
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setDoctors(prev => prev.map(doc => 
+                doc._id === docId ? { ...doc, available: !doc.available } : doc
+            ));
+            toast.success('Availability updated');
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            toast.error("Error updating availability");
         }
     }
 
-
-    // Getting all appointment data from Database using API
+    // Getting all appointment data (mock)
     const getAllAppointments = async () => {
-
         try {
-
-            const { data } = await axios.get(backendUrl + '/api/admin/appointments', { headers: { aToken } })
-            if (data.success) {
-                setAppointments(data.appointments.reverse())
-            } else {
-                toast.error(data.message)
-            }
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setAppointments([...MOCK_APPOINTMENTS].reverse());
         } catch (error) {
-            toast.error(error.message)
-            console.log(error)
+            toast.error("Error loading appointments");
         }
-
     }
 
-    // Function to cancel appointment using API
+    // Function to cancel appointment (mock)
     const cancelAppointment = async (appointmentId) => {
-
         try {
-
-            const { data } = await axios.post(backendUrl + '/api/admin/cancel-appointment', { appointmentId }, { headers: { aToken } })
-
-            if (data.success) {
-                toast.success(data.message)
-                getAllAppointments()
-            } else {
-                toast.error(data.message)
-            }
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setAppointments(prev => prev.map(apt => 
+                apt._id === appointmentId ? { ...apt, cancelled: true } : apt
+            ));
+            toast.success('Appointment cancelled');
         } catch (error) {
-            toast.error(error.message)
-            console.log(error)
+            toast.error("Error cancelling appointment");
         }
-
     }
 
-    // Getting Admin Dashboard data from Database using API
+    // Getting Admin Dashboard data (mock)
     const getDashData = async () => {
         try {
-
-            const { data } = await axios.get(backendUrl + '/api/admin/dashboard', { headers: { aToken } })
-
-            if (data.success) {
-                setDashData(data.dashData)
-            } else {
-                toast.error(data.message)
-            }
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            setDashData(MOCK_ADMIN_DASHBOARD);
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            toast.error("Error loading dashboard data");
         }
-
     }
 
     const value = {

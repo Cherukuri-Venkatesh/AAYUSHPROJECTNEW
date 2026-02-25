@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { assets } from '../../assets/assets'
 import { toast } from 'react-toastify'
-import axios from 'axios'
 import { AdminContext } from '../../context/AdminContext'
 import { AppContext } from '../../context/AppContext'
 import Cropper from 'react-easy-crop'
@@ -26,7 +25,6 @@ const AddDoctor = () => {
   const [address1, setAddress1] = useState('')
   const [address2, setAddress2] = useState('')
 
-  const { backendUrl } = useContext(AppContext)
   const { aToken } = useContext(AdminContext)
 
   const onFileSelect = (event) => {
@@ -110,35 +108,24 @@ const AddDoctor = () => {
     event.preventDefault()
     try {
       if (!docImg) return toast.error('Image Not Selected')
-      const formData = new FormData()
-      formData.append('image', docImg)
-      formData.append('name', name)
-      formData.append('email', email)
-      formData.append('password', password)
-      formData.append('experience', experience)
-      formData.append('fees', Number(fees))
-      formData.append('about', about)
-      formData.append('speciality', speciality)
-      formData.append('degree', degree)
-      formData.append('address', JSON.stringify({ line1: address1, line2: address2 }))
-
-      const { data } = await axios.post(backendUrl + '/api/admin/add-doctor', formData, { headers: { aToken } })
-      if (data.success) {
-        toast.success(data.message)
-        setDocImg(false)
-        setPreviewUrl('')
-        setName('')
-        setPassword('')
-        setEmail('')
-        setAddress1('')
-        setAddress2('')
-        setDegree('')
-        setAbout('')
-        setFees('')
-      } else toast.error(data.message)
+      
+      // Mock submission
+      await new Promise(resolve => setTimeout(resolve, 500));
+      toast.success('Doctor added successfully')
+      
+      // Reset form
+      setDocImg(false)
+      setPreviewUrl('')
+      setName('')
+      setPassword('')
+      setEmail('')
+      setAddress1('')
+      setAddress2('')
+      setDegree('')
+      setAbout('')
+      setFees('')
     } catch (error) {
-      toast.error(error.message)
-      console.log(error)
+      toast.error("Error adding doctor")
     }
   }
 

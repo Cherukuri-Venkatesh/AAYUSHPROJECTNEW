@@ -1,4 +1,3 @@
-import axios from 'axios';
 import React, { useContext, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AppContext } from '../context/AppContext';
@@ -11,30 +10,23 @@ const Verify = () => {
     const success = searchParams.get("success")
     const appointmentId = searchParams.get("appointmentId")
 
-    const { backendUrl, token } = useContext(AppContext)
+    const { token } = useContext(AppContext)
 
     const navigate = useNavigate()
 
-    // Function to verify stripe payment
+    // Function to verify stripe payment (mock)
     const verifyStripe = async () => {
-
         try {
-
-            const { data } = await axios.post(backendUrl + "/api/user/verifyStripe", { success, appointmentId }, { headers: { token } })
-
-            if (data.success) {
-                toast.success(data.message)
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            if (success === 'true') {
+                toast.success('Payment verified successfully');
             } else {
-                toast.error(data.message)
+                toast.error('Payment verification failed');
             }
-
-            navigate("/my-appointments")
-
+            navigate("/my-appointments");
         } catch (error) {
-            toast.error(error.message)
-            console.log(error)
+            toast.error("Error verifying payment");
         }
-
     }
 
     useEffect(() => {

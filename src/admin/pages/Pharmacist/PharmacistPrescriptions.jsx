@@ -1,18 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 
 const PharmacistPrescriptions = () => {
   const [prescriptions, setPrescriptions] = useState([]);
-  const backendUrl = import.meta.env.VITE_BACKEND_URL;
+
+  const mockPrescriptions = [
+    { _id: '1', patientId: 'P001', status: 'Pending', fileUrl: 'prescription1.pdf' },
+    { _id: '2', patientId: 'P002', status: 'Ready', fileUrl: 'prescription2.pdf' },
+    { _id: '3', patientId: 'P003', status: 'Delivered', fileUrl: 'prescription3.pdf' },
+  ];
 
   const fetchPrescriptions = async () => {
-    const res = await axios.get(`${backendUrl}/api/files/pharmacist/all`);
-    setPrescriptions(res.data);
+    await new Promise(resolve => setTimeout(resolve, 100));
+    setPrescriptions(mockPrescriptions);
   };
 
   const updateStatus = async (id, status) => {
-    await axios.put(`${backendUrl}/api/files/update-status/${id}`, { status });
-    fetchPrescriptions();
+    await new Promise(resolve => setTimeout(resolve, 100));
+    setPrescriptions(prev => prev.map(p => p._id === id ? { ...p, status } : p));
   };
 
   useEffect(() => { fetchPrescriptions(); }, []);

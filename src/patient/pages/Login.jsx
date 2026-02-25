@@ -1,8 +1,8 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { AppContext } from '../context/AppContext';
-import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
+import { MOCK_CREDENTIALS } from '../../mockData';
 
 const InputField = ({ label, type = 'text', value, onChange, name }) => (
   <div className='w-full flex flex-col mb-4'>
@@ -28,7 +28,7 @@ const Login = () => {
 
   const { name, email, password } = formData;
 
-  const { backendUrl, token, setToken } = useContext(AppContext);
+  const { token, setToken } = useContext(AppContext);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -37,24 +37,24 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
     try {
-      const url =
-        formType === 'Sign Up'
-          ? `${backendUrl}/api/user/register`
-          : `${backendUrl}/api/user/login`;
-
-      const payload =
-        formType === 'Sign Up'
-          ? { name, email, password }
-          : { email, password };
-
-      const { data } = await axios.post(url, payload);
-
-      if (data.success) {
-        localStorage.setItem('token', data.token);
-        setToken(data.token);
+      if (formType === 'Sign Up') {
+        // For signup, just auto-login with any credentials
+        const mockToken = 'mock_patient_token_' + Date.now();
+        localStorage.setItem('token', mockToken);
+        setToken(mockToken);
+        toast.success('Account created successfully!');
       } else {
-        toast.error(data.message);
+        // For login, check against mock credentials
+        if (email === MOCK_CREDENTIALS.patient.email && password === MOCK_CREDENTIALS.patient.password) {
+          const mockToken = 'mock_patient_token_' + Date.now();
+          localStorage.setItem('token', mockToken);
+          setToken(mockToken);
+          toast.success('Login successful!');
+        } else {
+          toast.error('Invalid credentials. Use: patient@test.com / patient123');
+        }
       }
     } catch (error) {
       toast.error('Something went wrong. Please try again.');

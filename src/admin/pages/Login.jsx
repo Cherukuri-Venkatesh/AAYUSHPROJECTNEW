@@ -1,8 +1,8 @@
-import axios from 'axios'
 import React, { useContext, useState } from 'react'
 import { DoctorContext } from '../context/DoctorContext'
 import { AdminContext } from '../context/AdminContext'
 import { toast } from 'react-toastify'
+import { MOCK_CREDENTIALS } from '../../mockData'
 
 const Login = () => {
 
@@ -11,36 +11,32 @@ const Login = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
-  const backendUrl = import.meta.env.VITE_BACKEND_URL
-
   const { setDToken } = useContext(DoctorContext)
   const { setAToken } = useContext(AdminContext)
 
   const onSubmitHandler = async (event) => {
     event.preventDefault();
 
+    // Simple mock authentication
     if (state === 'Admin') {
-
-      const { data } = await axios.post(backendUrl + '/api/admin/login', { email, password })
-      if (data.success) {
-        setAToken(data.token)
-        localStorage.setItem('aToken', data.token)
+      if (email === MOCK_CREDENTIALS.admin.email && password === MOCK_CREDENTIALS.admin.password) {
+        const mockToken = 'mock_admin_token_' + Date.now();
+        setAToken(mockToken)
+        localStorage.setItem('aToken', mockToken)
+        toast.success('Admin login successful')
       } else {
-        toast.error(data.message)
+        toast.error('Invalid admin credentials')
       }
-
     } else {
-
-      const { data } = await axios.post(backendUrl + '/api/doctor/login', { email, password })
-      if (data.success) {
-        setDToken(data.token)
-        localStorage.setItem('dToken', data.token)
+      if (email === MOCK_CREDENTIALS.doctor.email && password === MOCK_CREDENTIALS.doctor.password) {
+        const mockToken = 'mock_doctor_token_' + Date.now();
+        setDToken(mockToken)
+        localStorage.setItem('dToken', mockToken)
+        toast.success('Doctor login successful')
       } else {
-        toast.error(data.message)
+        toast.error('Invalid doctor credentials')
       }
-
     }
-
   }
 
   return (

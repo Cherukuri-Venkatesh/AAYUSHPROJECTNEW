@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { AppContext } from '../context/AppContext'
-import axios from 'axios'
 import { toast } from 'react-toastify'
 import { assets } from '../assets/assets'
 
@@ -10,39 +9,19 @@ const MyProfile = () => {
 
     const [image, setImage] = useState(false)
 
-    const { token, backendUrl, userData, setUserData, loadUserProfileData } = useContext(AppContext)
+    const { token, userData, setUserData, loadUserProfileData } = useContext(AppContext)
 
-    // Function to update user profile data using API
+    // Function to update user profile data (mock)
     const updateUserProfileData = async () => {
-
         try {
-
-            const formData = new FormData();
-
-            formData.append('name', userData.name)
-            formData.append('phone', userData.phone)
-            formData.append('address', JSON.stringify(userData.address))
-            formData.append('gender', userData.gender)
-            formData.append('dob', userData.dob)
-
-            image && formData.append('image', image)
-
-            const { data } = await axios.post(backendUrl + '/api/user/update-profile', formData, { headers: { token } })
-
-            if (data.success) {
-                toast.success(data.message)
-                await loadUserProfileData()
-                setIsEdit(false)
-                setImage(false)
-            } else {
-                toast.error(data.message)
-            }
-
+            await new Promise(resolve => setTimeout(resolve, 100));
+            toast.success('Profile updated successfully');
+            await loadUserProfileData();
+            setIsEdit(false);
+            setImage(false);
         } catch (error) {
-            console.log(error)
-            toast.error(error.message)
+            toast.error("Error updating profile");
         }
-
     }
 
     return userData ? (
